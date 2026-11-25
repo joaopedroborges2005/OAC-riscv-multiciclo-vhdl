@@ -1,0 +1,1 @@
+Projeto da disciplina de Arquitetura e Organização de Computadores (OAC): implementação e simulação de um processador RISC-V multiciclo em VHDL, validado no ModelSim / EDA Playground com programas montados no RARS.
