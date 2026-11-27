@@ -1,0 +1,28 @@
+# ModelSim / QuestaSim
+work/
+transcript
+vsim.wlf
+wlft*
+*.vstf
+*.mti
+*.cr.mti
+*.mpf
+*.vcd
+*.ghw
+*.cf
+
+# Editores e SO
+.vscode/
+.DS_Store
+Thumbs.db
+*.bak
+*~
+
+# LaTeX (caso coloquem o relatório no repo)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
