@@ -44,4 +44,29 @@ package pkg_riscv is
     constant ALU_SRA   : std_logic_vector(3 downto 0) := "1001";
     constant ALU_PASSB : std_logic_vector(3 downto 0) := "1010";
 
+    -- Selecao dos multiplexadores (contrato Controle <-> Datapath, fiel a Figura 1)
+    -- OrigAULA: entrada A da ULA
+    constant AULA_PC     : std_logic_vector(1 downto 0) := "00";
+    constant AULA_A      : std_logic_vector(1 downto 0) := "01";
+    constant AULA_PCBACK : std_logic_vector(1 downto 0) := "10";
+
+    -- OrigBULA: entrada B da ULA
+    constant BULA_B      : std_logic_vector(1 downto 0) := "00";
+    constant BULA_4      : std_logic_vector(1 downto 0) := "01";
+    constant BULA_IMM    : std_logic_vector(1 downto 0) := "10"; -- tipos I, S, U
+    constant BULA_IMM_SH : std_logic_vector(1 downto 0) := "11"; -- imm << 1 (tipos B, J)
+
+    -- Mem2Reg: dado escrito no banco de registradores
+    constant M2R_ULA     : std_logic_vector(1 downto 0) := "00"; -- SaidaULA
+    constant M2R_MDR     : std_logic_vector(1 downto 0) := "01"; -- registrador de dado da memoria
+    constant M2R_PC      : std_logic_vector(1 downto 0) := "10"; -- PC (= PC+4 da instrucao atual)
+
+    -- OrigPC: proximo valor do PC
+    constant ORIGPC_ULA   : std_logic := '0'; -- saida direta da ULA (PC+4 no fetch)
+    constant ORIGPC_SAIDA : std_logic := '1'; -- SaidaULA registrada (alvo de desvio/salto)
+
+    -- IouD: endereco da memoria
+    constant IOUD_PC  : std_logic := '0';
+    constant IOUD_ULA : std_logic := '1'; -- SaidaULA (LW/SW)
+
 end package pkg_riscv;
