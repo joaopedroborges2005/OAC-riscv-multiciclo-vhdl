@@ -12,6 +12,8 @@ end entity mux2_32;
 
 architecture rtl of mux2_32 is
 begin
-    -- TODO (Fase 2 - Marina)
-    y <= (others => '0');
+    with sel select
+        y <= in0             when '0',
+             in1             when '1',
+             (others => '0') when others;
 end architecture rtl;
