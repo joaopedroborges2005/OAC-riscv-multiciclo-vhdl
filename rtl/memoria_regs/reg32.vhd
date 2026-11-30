@@ -15,6 +15,14 @@ end entity reg32;
 
 architecture rtl of reg32 is
 begin
-    -- TODO (Fase 2 - Marina)
-    q <= (others => '0');
+    process (clk, reset)
+    begin
+        if reset = '1' then
+            q <= (others => '0');
+        elsif rising_edge(clk) then
+            if en = '1' then
+                q <= d;
+            end if;
+        end if;
+    end process;
 end architecture rtl;

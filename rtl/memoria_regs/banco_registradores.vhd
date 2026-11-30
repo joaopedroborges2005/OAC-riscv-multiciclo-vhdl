@@ -19,8 +19,26 @@ entity banco_registradores is
 end entity banco_registradores;
 
 architecture rtl of banco_registradores is
+    type banco_t is array (0 to 31) of std_logic_vector(31 downto 0);
+    signal registradores : banco_t := (others => (others => '0'));
 begin
-    -- TODO (Fase 2 - Marina): banco 32x32 com protecao de x0
-    dado1 <= (others => '0');
-    dado2 <= (others => '0');
+    -- As duas leituras sao combinacionais: a saida acompanha rs1/rs2 sem
+    -- esperar uma borda de clock. x0 e forçado a zero tambem na leitura.
+    dado1 <= (others => '0') when rs1 = "00000" else
+             registradores(to_integer(unsigned(rs1)));
+    dado2 <= (others => '0') when rs2 = "00000" else
+             registradores(to_integer(unsigned(rs2)));
+
+    -- A escrita e sincrona. O reset e assincrono, seguindo o contrato dos
+    -- demais registradores do datapath.
+    process (clk, reset)
+    begin
+        if reset = '1' then
+            registradores <= (others => (others => '0'));
+        elsif rising_edge(clk) then
+            if EscreveReg = '1' and rd /= "00000" then
+                registradores(to_integer(unsigned(rd))) <= dado_escrita;
+            end if;
+        end if;
+    end process;
 end architecture rtl;

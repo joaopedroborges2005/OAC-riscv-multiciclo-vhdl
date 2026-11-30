@@ -14,6 +14,10 @@ end entity mux4_32;
 
 architecture rtl of mux4_32 is
 begin
-    -- TODO (Fase 2 - Marina)
-    y <= (others => '0');
+    with sel select
+        y <= in0 when "00",
+             in1 when "01",
+             in2 when "10",
+             in3 when "11",
+             (others => '0') when others;
 end architecture rtl;
