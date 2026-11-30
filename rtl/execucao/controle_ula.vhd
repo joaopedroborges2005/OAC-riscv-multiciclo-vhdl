@@ -13,7 +13,54 @@ end entity controle_ula;
 
 architecture rtl of controle_ula is
 begin
-    -- TODO (Fase 2 - Joao Borges): decodificacao base (15 instrucoes basicas)
-    -- TODO (Fase 4): Grupo Imm (Joao Borges), Grupo Comp (Joao Filipe), Grupo Shift (Marina)
-    alu_ctrl <= ALU_ADD;
+    process (ALUOp, funct3, funct7_5)
+    begin
+        case ALUOp is
+            when ALUOP_ADD =>
+                alu_ctrl <= ALU_ADD;
+
+            when ALUOP_SUB =>
+                alu_ctrl <= ALU_SUB;
+
+            when ALUOP_LUI =>
+                alu_ctrl <= ALU_PASSB;
+
+            -- Instrucoes Tipo-R (usa funct3 e IR[30])
+            when ALUOP_R =>
+                case funct3 is
+                    when F3_ADD_SUB =>
+                        if funct7_5 = '1' then
+                            alu_ctrl <= ALU_SUB;
+                        else
+                            alu_ctrl <= ALU_ADD;
+                        end if;
+                    when F3_AND =>
+                        alu_ctrl <= ALU_AND;
+                    when F3_OR =>
+                        alu_ctrl <= ALU_OR;
+                    when F3_XOR =>
+                        alu_ctrl <= ALU_XOR;
+                    when F3_SLT =>
+                        alu_ctrl <= ALU_SLT;
+                    -- TODO (Fase 4 - Joao Filipe / Grupo Comp): F3_SLTU => ALU_SLTU
+                    -- TODO (Fase 4 - Marina / Grupo Shift): F3_SLL, F3_SRL_SRA
+                    when others =>
+                        alu_ctrl <= ALU_ADD;
+                end case;
+
+            -- Instrucoes Tipo-I ALU (usa APENAS funct3; NUNCA olhar funct7_5)
+            when ALUOP_I =>
+                case funct3 is
+                    when F3_ADD_SUB =>
+                        alu_ctrl <= ALU_ADD; -- ADDI
+                    -- TODO (Fase 4 - Joao Borges / Grupo Imm): F3_OR, F3_AND, F3_XOR
+                    -- TODO (Fase 4 - Joao Filipe / Grupo Comp): F3_SLT, F3_SLTU
+                    when others =>
+                        alu_ctrl <= ALU_ADD;
+                end case;
+
+            when others =>
+                alu_ctrl <= ALU_ADD;
+        end case;
+    end process;
 end architecture rtl;
