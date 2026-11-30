@@ -10,9 +10,9 @@ vlib work
 vcom -2008 rtl/pkg_riscv.vhd
 
 # 2. Execucao (Joao Borges)
-vcom -2008 rtl/execucao/ula.vhd
-vcom -2008 rtl/execucao/controle_ula.vhd
 vcom -2008 rtl/execucao/imm_gen.vhd
+vcom -2008 rtl/execucao/controle_ula.vhd
+vcom -2008 rtl/execucao/ula.vhd
 
 # 3. Memoria, Registradores e Muxes (Marina)
 vcom -2008 rtl/memoria_regs/reg32.vhd
@@ -25,11 +25,12 @@ vcom -2008 rtl/memoria_regs/memoria.vhd
 # 4. Controle / FSM (Joao Filipe)
 vcom -2008 rtl/controle/controle.vhd
 
-# 5. Top-Level (Joao Borges)
+# 5. Top-Level e Testbench Integrado
 vcom -2008 rtl/top_level.vhd
+vcom -2008 tb/tb_riscv_multiciclo.vhd
 
-# 6. Testbench (descomentar na Fase 3)
-# vcom -2008 tb/tb_riscv_multiciclo.vhd
-# vsim work.tb_riscv_multiciclo
-# add wave -r /*
-# run 1000 ns
+# Executa as 4 baterias da Fase 3
+vsim -c -gBATERIA=1 -gARQ_CODIGO=tests/01_r_addi/code.txt -gARQ_DADOS=tests/01_r_addi/data.txt work.tb_riscv_multiciclo -do "run -all; quit -f"
+vsim -c -gBATERIA=2 -gARQ_CODIGO=tests/02_lw_sw/code.txt -gARQ_DADOS=tests/02_lw_sw/data.txt work.tb_riscv_multiciclo -do "run -all; quit -f"
+vsim -c -gBATERIA=3 -gARQ_CODIGO=tests/03_branches/code.txt -gARQ_DADOS=tests/03_branches/data.txt work.tb_riscv_multiciclo -do "run -all; quit -f"
+vsim -c -gBATERIA=4 -gARQ_CODIGO=tests/04_upper_jumps/code.txt -gARQ_DADOS=tests/04_upper_jumps/data.txt work.tb_riscv_multiciclo -do "run -all; quit -f"
