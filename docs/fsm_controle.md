@@ -53,7 +53,7 @@ stateDiagram-v2
 
 | Instrução | Estados | Ciclos |
 |---|---|---|
-| BEQ, BNE | S0, S1, S9 | 3 |
+| BEQ, BNE, BLT, BGE, BLTU, BGEU | S0, S1, S9 | 3 |
 | JAL | S0, S1, S10 | 3 |
 | Tipo-R (ADD, SUB, AND, OR, XOR, SLT, SLTU, SLL, SRL, SRA) | S0, S1, S6, S7 | 4 |
 | Tipo-I (ADDI, ORI, ANDI, XORI, SLTI, SLTIU, SLLI, SRLI, SRAI) | S0, S1, S8, S7 | 4 |
@@ -99,4 +99,6 @@ Um `-` indica o valor padrão. Ele não tem efeito porque nenhum sinal de escrit
 - **S3 e S5 repetem o cálculo de endereço.** Assim a SaidaULA continua estável enquanto a memória é acessada.
 - **JAL e JALR escrevem rd e PC no mesmo estado.** Na mesma borda, `rd` captura o PC atual, que vale PC+4 desde o fetch, e o PC recebe o alvo.
 - **O alvo de BEQ, BNE e JAL é calculado em S1.** Em S9 e S10, `OrigPC = 1` usa a SaidaULA calculada em S1. A SaidaULA nova só é capturada na mesma borda em que o PC é escrito.
-- **BEQ e BNE são decididos no Top-Level.** A equação é `pc_en <= EscrevePC or (EscrevePCCond and (zero xor ir(12)))`.
+- **Todos os branches são decididos no Top-Level.** O Controle usa o mesmo estado S9 para BEQ, BNE, BLT, BGE, BLTU e BGEU.
+  - **Operação da ULA:** o `Controle_ULA` escolhe pelo `funct3`: SUB para BEQ/BNE, SLT para BLT/BGE e SLTU para BLTU/BGEU.
+  - **Decisão:** `pc_en <= EscrevePC or (EscrevePCCond and (zero xor ir(12) xor ir(14)))`.
