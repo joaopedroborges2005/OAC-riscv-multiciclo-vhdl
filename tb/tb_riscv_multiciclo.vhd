@@ -136,6 +136,15 @@ begin
                 assert regs(6)  = x"00000056" report "B4: x6 (apos JALR) incorreto"    severity failure;
                 assert regs(0)  = x"00000000" report "B4: x0 foi alterado"             severity failure;
                 report "BATERIA 4 (LUI + AUIPC + JAL + JALR): PASSOU!" severity note;
+            when 5 =>
+                assert regs(10) = x"000000FF" report "B5: x10 (ORI 0xFF) incorreto"       severity failure;
+                assert regs(11) = x"000000F0" report "B5: x11 (ANDI 0xF0) incorreto"      severity failure;
+                assert regs(12) = x"FFFFFF00" report "B5: x12 (XORI -1) incorreto"        severity failure;
+                assert regs(13) = x"000007FF" report "B5: x13 (ORI 0x7FF) incorreto"      severity failure;
+                assert regs(14) = x"FFFFFFF0" report "B5: x14 (ORI -256) incorreto"       severity failure;
+                assert regs(15) = x"FFFFFF80" report "B5: x15 (ANDI -128) incorreto"      severity failure;
+                assert regs(16) = x"00000700" report "B5: x16 (XORI 0x0FF) incorreto"     severity failure;
+                report "BATERIA 5 (Grupo Imm: ORI + ANDI + XORI): PASSOU!" severity note;
 
             when others =>
                 report "Bateria desconhecida" severity failure;
