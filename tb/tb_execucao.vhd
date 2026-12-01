@@ -236,6 +236,44 @@ begin
         wait for 10 ns;
         assert alu_ctrl = ALU_XOR and ula_res = x"FFFFFF00"
             report "ULA/Controle: Grupo Imm XORI falhou" severity failure;
+        -- Grupo Comp: SLTI, SLTIU (ALUOP_I, funct7_5='1' ignorado) e SLTU (ALUOP_R)
+        alu_op <= ALUOP_I; funct7_5 <= '1';
+        funct3 <= F3_SLT;
+        ula_a  <= x"FFFFFFFF"; ula_b <= x"00000001"; -- -1 < 1 (signed) => 1
+        wait for 10 ns;
+        assert alu_ctrl = ALU_SLT and ula_res = x"00000001"
+            report "ULA/Controle: Grupo Comp SLTI falhou" severity failure;
+
+        funct3 <= F3_SLTU;
+        ula_a  <= x"00000001"; ula_b <= x"FFFFFFFF"; -- 1 <u 0xFFFFFFFF => 1
+        wait for 10 ns;
+        assert alu_ctrl = ALU_SLTU and ula_res = x"00000001"
+            report "ULA/Controle: Grupo Comp SLTIU (1 <u -1) falhou" severity failure;
+
+        alu_op <= ALUOP_R; funct7_5 <= '0'; funct3 <= F3_SLTU;
+        ula_a  <= x"FFFFFFFF"; ula_b <= x"00000001"; -- 0xFFFFFFFF <u 1 => 0
+        wait for 10 ns;
+        assert alu_ctrl = ALU_SLTU and ula_res = x"00000000" and ula_z = '1'
+            report "ULA/Controle: Grupo Comp SLTU (-1 <u 1) falhou" severity failure;
+
+        -- Grupo Shift (ALUOP_R): SLL, SRL e SRA (testando mascara B(4 downto 0) com 36 -> 4)
+        alu_op <= ALUOP_R; funct7_5 <= '0'; funct3 <= F3_SLL;
+        ula_a  <= x"FF000000"; ula_b <= x"00000024"; -- shamt = 36 & 31 = 4
+        wait for 10 ns;
+        assert alu_ctrl = ALU_SLL and ula_res = x"F0000000"
+            report "ULA/Controle: Grupo Shift SLL falhou" severity failure;
+
+        funct7_5 <= '0'; funct3 <= F3_SRL_SRA;
+        ula_a    <= x"FF000000"; ula_b <= x"00000024";
+        wait for 10 ns;
+        assert alu_ctrl = ALU_SRL and ula_res = x"0FF00000"
+            report "ULA/Controle: Grupo Shift SRL falhou" severity failure;
+
+        funct7_5 <= '1'; funct3 <= F3_SRL_SRA;
+        ula_a    <= x"FF000000"; ula_b <= x"00000024";
+        wait for 10 ns;
+        assert alu_ctrl = ALU_SRA and ula_res = x"FFF00000"
+            report "ULA/Controle: Grupo Shift SRA falhou" severity failure;
         report "tb_execucao: TODOS OS TESTES PASSARAM" severity note;
         wait;
     end process;

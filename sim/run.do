@@ -35,3 +35,5 @@ vsim -c -gBATERIA=2 -gARQ_CODIGO=tests/02_lw_sw/code.txt -gARQ_DADOS=tests/02_lw
 vsim -c -gBATERIA=3 -gARQ_CODIGO=tests/03_branches/code.txt -gARQ_DADOS=tests/03_branches/data.txt work.tb_riscv_multiciclo -do "run -all; quit -f"
 vsim -c -gBATERIA=4 -gARQ_CODIGO=tests/04_upper_jumps/code.txt -gARQ_DADOS=tests/04_upper_jumps/data.txt work.tb_riscv_multiciclo -do "run -all; quit -f"
 vsim -c -gBATERIA=5 -gARQ_CODIGO=tests/05_grupo_imm/code.txt -gARQ_DADOS=tests/05_grupo_imm/data.txt work.tb_riscv_multiciclo -do "run -all; quit -f"
+vsim -c -gBATERIA=6 -gARQ_CODIGO=tests/06_grupo_comp/code.txt -gARQ_DADOS=tests/06_grupo_comp/data.txt work.tb_riscv_multiciclo -do "run -all; quit -f"
+vsim -c -gBATERIA=7 -gARQ_CODIGO=tests/07_grupo_shift/code.txt -gARQ_DADOS=tests/07_grupo_shift/data.txt work.tb_riscv_multiciclo -do "run -all; quit -f"

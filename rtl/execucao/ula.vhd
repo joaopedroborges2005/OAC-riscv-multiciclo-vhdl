@@ -17,6 +17,7 @@ architecture rtl of ula is
     signal res_int : std_logic_vector(31 downto 0);
 begin
     process (A, B, alu_ctrl)
+        variable shamt : natural range 0 to 31;
     begin
         case alu_ctrl is
             when ALU_ADD =>
@@ -44,13 +45,26 @@ begin
             when ALU_PASSB =>
                 res_int <= B;
 
-            -- TODO (Fase 4 - Joao Filipe / Grupo Comp): ALU_SLTU
+            -- Grupo Comp: comparacao sem sinal (SLTU e SLTIU)
             when ALU_SLTU =>
-                res_int <= (others => '0');
+                if unsigned(A) < unsigned(B) then
+                    res_int <= x"00000001";
+                else
+                    res_int <= (others => '0');
+                end if;
 
-            -- TODO (Fase 4 - Marina / Grupo Shift): ALU_SLL, ALU_SRL, ALU_SRA
-            when ALU_SLL | ALU_SRL | ALU_SRA =>
-                res_int <= (others => '0');
+            -- Grupo Shift: deslocamentos usando apenas B(4 downto 0) (0 a 31)
+            when ALU_SLL =>
+                shamt   := to_integer(unsigned(B(4 downto 0)));
+                res_int <= std_logic_vector(shift_left(unsigned(A), shamt));
+
+            when ALU_SRL =>
+                shamt   := to_integer(unsigned(B(4 downto 0)));
+                res_int <= std_logic_vector(shift_right(unsigned(A), shamt));
+
+            when ALU_SRA =>
+                shamt   := to_integer(unsigned(B(4 downto 0)));
+                res_int <= std_logic_vector(shift_right(signed(A), shamt));
 
             when others =>
                 res_int <= (others => '0');

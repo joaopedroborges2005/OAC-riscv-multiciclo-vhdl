@@ -145,6 +145,34 @@ begin
                 assert regs(15) = x"FFFFFF80" report "B5: x15 (ANDI -128) incorreto"      severity failure;
                 assert regs(16) = x"00000700" report "B5: x16 (XORI 0x0FF) incorreto"     severity failure;
                 report "BATERIA 5 (Grupo Imm: ORI + ANDI + XORI): PASSOU!" severity note;
+            
+            when 6 =>
+                assert regs(1)  = x"FFFFFFFF" report "B6: x1 (-1) incorreto"                  severity failure;
+                assert regs(2)  = x"00000001" report "B6: x2 (1) incorreto"                   severity failure;
+                assert regs(3)  = x"0000000A" report "B6: x3 (10) incorreto"                  severity failure;
+                assert regs(4)  = x"00000001" report "B6: x4 (SLTI -1 < 0) incorreto"         severity failure;
+                assert regs(5)  = x"00000000" report "B6: x5 (SLTI 1 < -1) incorreto"         severity failure;
+                assert regs(6)  = x"00000000" report "B6: x6 (SLTI 10 < 10) incorreto"        severity failure;
+                assert regs(7)  = x"00000000" report "B6: x7 (SLTU 0xFFFFFFFF <u 1) incorreto" severity failure;
+                assert regs(8)  = x"00000001" report "B6: x8 (SLTU 1 <u 0xFFFFFFFF) incorreto" severity failure;
+                assert regs(9)  = x"00000000" report "B6: x9 (SLTU 1 <u 1) incorreto"         severity failure;
+                assert regs(10) = x"00000001" report "B6: x10 (SLTIU 1 <u -1) incorreto"      severity failure;
+                assert regs(11) = x"00000000" report "B6: x11 (SLTIU -1 <u 1) incorreto"      severity failure;
+                assert regs(12) = x"00000001" report "B6: x12 (SLTIU 0 <u 1) incorreto"       severity failure;
+                assert regs(13) = x"00000000" report "B6: x13 (SLTIU 1 <u 1) incorreto"       severity failure;
+                report "BATERIA 6 (Grupo Comp: SLTI + SLTU + SLTIU): PASSOU!" severity note;
+
+            when 7 =>
+                assert regs(1)  = x"FF000000" report "B7: x1 (LUI 0xFF000) incorreto"         severity failure;
+                assert regs(5)  = x"F0000000" report "B7: x5 (SLL << 4) incorreto"            severity failure;
+                assert regs(6)  = x"0FF00000" report "B7: x6 (SRL >>u 4) incorreto"           severity failure;
+                assert regs(7)  = x"FFF00000" report "B7: x7 (SRA neg >> 4) incorreto"        severity failure;
+                assert regs(8)  = x"00000000" report "B7: x8 (SRA pos >> 4) incorreto"        severity failure;
+                assert regs(9)  = x"000000F0" report "B7: x9 (SLL shamt=36->4) incorreto"     severity failure;
+                assert regs(10) = x"0FF00000" report "B7: x10 (SRL shamt=36->4) incorreto"    severity failure;
+                assert regs(11) = x"FFF00000" report "B7: x11 (SRA shamt=36->4) incorreto"    severity failure;
+                assert regs(12) = x"FF000000" report "B7: x12 (SLL << 0) incorreto"           severity failure;
+                report "BATERIA 7 (Grupo Shift: SLL + SRL + SRA): PASSOU!" severity note;
 
             when others =>
                 report "Bateria desconhecida" severity failure;

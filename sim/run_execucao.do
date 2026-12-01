@@ -14,4 +14,4 @@ vcom -2008 tb/tb_execucao.vhd
 
 vsim work.tb_execucao
 add wave -r /*
-run 300 ns
+run 500 ns
