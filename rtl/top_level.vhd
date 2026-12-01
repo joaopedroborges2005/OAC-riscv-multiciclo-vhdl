@@ -64,8 +64,13 @@ architecture rtl of top_level is
     signal ula_res          : std_logic_vector(31 downto 0);
     signal saida_ula        : std_logic_vector(31 downto 0);
 begin
-    -- Logica de desvio condicional: BEQ (ir(12)='0' -> zero) e BNE (ir(12)='1' -> not zero)
-    pc_en <= EscrevePC or (EscrevePCCond and (zero xor ir(12)));
+    -- Logica de desvio condicional (funct3 = ir(14 downto 12)):
+    --   BEQ  000: zero        BNE  001: not zero   (ULA = SUB)
+    --   BLT  100: not zero    BGE  101: zero       (ULA = SLT,  1 se A <  B)
+    --   BLTU 110: not zero    BGEU 111: zero       (ULA = SLTU, 1 se A <u B)
+    -- ir(12) inverte BEQ->BNE e BGE->BLT; ir(14) inverte porque, com SLT/SLTU,
+    -- "zero" significa "nao e menor".
+    pc_en <= EscrevePC or (EscrevePCCond and (zero xor ir(12) xor ir(14)));
 
     -- Deslocador <<1 (entrada BULA_IMM_SH para tipos B e J)
     imm_sh1 <= imm(30 downto 0) & '0';

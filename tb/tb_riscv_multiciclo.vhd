@@ -64,8 +64,8 @@ begin
         wait until falling_edge(clk);
         reset <= '0';
 
-        -- Executa ate encontrar a sentinela jal x0, 0 (maximo de 150 ciclos)
-        for ciclo in 1 to 150 loop
+        -- Executa ate encontrar a sentinela jal x0, 0 (maximo de 1000 ciclos)
+        for ciclo in 1 to 1000 loop
             wait until rising_edge(clk);
 
             -- Captura escrita em registrador no exato instante da borda de subida
@@ -173,6 +173,60 @@ begin
                 assert regs(11) = x"FFF00000" report "B7: x11 (SRA shamt=36->4) incorreto"    severity failure;
                 assert regs(12) = x"FF000000" report "B7: x12 (SLL << 0) incorreto"           severity failure;
                 report "BATERIA 7 (Grupo Shift: SLL + SRL + SRA): PASSOU!" severity note;
+
+            when 8 =>
+                assert regs(1)  = x"FF000000" report "B8: x1 (LUI 0xFF000) incorreto"         severity failure;
+                assert regs(5)  = x"F0000000" report "B8: x5 (SLLI 4) incorreto"              severity failure;
+                assert regs(6)  = x"0FF00000" report "B8: x6 (SRLI 4) incorreto"              severity failure;
+                assert regs(7)  = x"FFF00000" report "B8: x7 (SRAI neg 4) incorreto"          severity failure;
+                assert regs(8)  = x"00000003" report "B8: x8 (SRAI pos 2) incorreto"          severity failure;
+                assert regs(9)  = x"80000000" report "B8: x9 (SLLI 31) incorreto"             severity failure;
+                assert regs(10) = x"00000001" report "B8: x10 (SRLI 31) incorreto"            severity failure;
+                assert regs(11) = x"FFFFFFFF" report "B8: x11 (SRAI 31) incorreto"            severity failure;
+                assert regs(12) = x"FF000000" report "B8: x12 (SLLI 0) incorreto"             severity failure;
+                assert regs(13) = x"FFFFFC00" report "B8: x13 (ADDI -1024, IR[30]=1) incorreto" severity failure;
+                report "BATERIA 8 (Grupo Shift Imm: SLLI + SRLI + SRAI): PASSOU!" severity note;
+
+            when 9 =>
+                -- x10..x20 = 1 se o desvio seguiu o caminho certo (0x0EE se errou)
+                assert regs(10) = x"00000001" report "B9: BLT tomado (-1 < 1) falhou"           severity failure;
+                assert regs(11) = x"00000001" report "B9: BLT nao tomado (1 < -1) falhou"       severity failure;
+                assert regs(12) = x"00000001" report "B9: BGE tomado (1 >= -1) falhou"          severity failure;
+                assert regs(13) = x"00000001" report "B9: BGE tomado (5 >= 5) falhou"           severity failure;
+                assert regs(14) = x"00000001" report "B9: BGE nao tomado (-1 >= 1) falhou"      severity failure;
+                assert regs(15) = x"00000001" report "B9: BLTU tomado (1 <u -1) falhou"         severity failure;
+                assert regs(16) = x"00000001" report "B9: BLTU nao tomado (-1 <u 1) falhou"     severity failure;
+                assert regs(17) = x"00000001" report "B9: BGEU tomado (-1 >=u 1) falhou"        severity failure;
+                assert regs(18) = x"00000001" report "B9: BGEU nao tomado (1 >=u -1) falhou"    severity failure;
+                assert regs(19) = x"00000001" report "B9: BGEU tomado (5 >=u 5) falhou"         severity failure;
+                assert regs(20) = x"00000001" report "B9: BLTU nao tomado (5 <u 5) falhou"      severity failure;
+                assert regs(21) = x"00000005" report "B9: laco BLT para tras incorreto"         severity failure;
+                report "BATERIA 9 (Grupo Branch: BLT + BGE + BLTU + BGEU): PASSOU!" severity note;
+
+            when 10 =>
+                -- Teste.asm do professor com todos os grupos (estado final igual ao RARS)
+                assert regs(1)  = x"00000050" report "B10: ra incorreto"  severity failure;
+                assert regs(5)  = x"FFFFFFFF" report "B10: t0 incorreto"  severity failure;
+                assert regs(6)  = x"000003E8" report "B10: t1 incorreto"  severity failure;
+                assert regs(7)  = x"FF000000" report "B10: t2 incorreto"  severity failure;
+                assert regs(8)  = x"00000000" report "B10: s0 incorreto"  severity failure;
+                assert regs(9)  = x"00000001" report "B10: s1 incorreto"  severity failure;
+                assert regs(10) = x"00000004" report "B10: a0 incorreto"  severity failure;
+                assert regs(11) = x"000000F0" report "B10: a1 incorreto"  severity failure;
+                assert regs(12) = x"FFFFFF00" report "B10: a2 incorreto"  severity failure;
+                assert regs(13) = x"000007FF" report "B10: a3 incorreto"  severity failure;
+                assert regs(18) = x"00000000" report "B10: s2 incorreto"  severity failure;
+                assert regs(19) = x"00000001" report "B10: s3 incorreto"  severity failure;
+                assert regs(20) = x"00000000" report "B10: s4 incorreto"  severity failure;
+                assert regs(21) = x"00000001" report "B10: s5 incorreto"  severity failure;
+                assert regs(22) = x"000000F0" report "B10: s6 incorreto"  severity failure;
+                assert regs(23) = x"000007FF" report "B10: s7 incorreto"  severity failure;
+                assert regs(24) = x"0000070F" report "B10: s8 incorreto"  severity failure;
+                assert regs(28) = x"0FF00000" report "B10: t3 incorreto"  severity failure;
+                assert regs(29) = x"FFF00000" report "B10: t4 incorreto"  severity failure;
+                assert regs(30) = x"F0000000" report "B10: t5 incorreto"  severity failure;
+                assert mem_sw_ok              report "B10: SW em 0x2008 nao ocorreu" severity failure;
+                report "BATERIA 10 (Teste mestre - todas as instrucoes): PASSOU!" severity note;
 
             when others =>
                 report "Bateria desconhecida" severity failure;

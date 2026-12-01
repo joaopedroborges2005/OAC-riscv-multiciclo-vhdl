@@ -5,10 +5,10 @@ package pkg_riscv is
 
     -- Opcodes RV32I (IR[6:0])
     constant OP_R_TYPE : std_logic_vector(6 downto 0) := "0110011"; -- ADD, SUB, AND, OR, XOR, SLT, SLTU, SLL, SRL, SRA
-    constant OP_I_ALU  : std_logic_vector(6 downto 0) := "0010011"; -- ADDI, ORI, ANDI, XORI, SLTI, SLTIU
+    constant OP_I_ALU  : std_logic_vector(6 downto 0) := "0010011"; -- ADDI, ORI, ANDI, XORI, SLTI, SLTIU, SLLI, SRLI, SRAI
     constant OP_LOAD   : std_logic_vector(6 downto 0) := "0000011"; -- LW
     constant OP_STORE  : std_logic_vector(6 downto 0) := "0100011"; -- SW
-    constant OP_BRANCH : std_logic_vector(6 downto 0) := "1100011"; -- BEQ, BNE
+    constant OP_BRANCH : std_logic_vector(6 downto 0) := "1100011"; -- BEQ, BNE, BLT, BGE, BLTU, BGEU
     constant OP_LUI    : std_logic_vector(6 downto 0) := "0110111"; -- LUI
     constant OP_AUIPC  : std_logic_vector(6 downto 0) := "0010111"; -- AUIPC
     constant OP_JAL    : std_logic_vector(6 downto 0) := "1101111"; -- JAL
@@ -26,7 +26,7 @@ package pkg_riscv is
 
     -- ALUOp: Controle principal -> Controle_ULA (3 bits)
     constant ALUOP_ADD : std_logic_vector(2 downto 0) := "000"; -- PC+4, LW/SW addr, AUIPC, JAL/JALR
-    constant ALUOP_SUB : std_logic_vector(2 downto 0) := "001"; -- BEQ, BNE (gera flag zero)
+    constant ALUOP_SUB : std_logic_vector(2 downto 0) := "001"; -- Branch: SUB (BEQ/BNE), SLT (BLT/BGE), SLTU (BLTU/BGEU) via funct3
     constant ALUOP_R   : std_logic_vector(2 downto 0) := "010"; -- Tipo-R (usa funct3 + IR(30))
     constant ALUOP_I   : std_logic_vector(2 downto 0) := "011"; -- Tipo-I ALU (usa APENAS funct3)
     constant ALUOP_LUI : std_logic_vector(2 downto 0) := "100"; -- LUI (passa B direto)
