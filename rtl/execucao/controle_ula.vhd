@@ -34,16 +34,24 @@ begin
                         else
                             alu_ctrl <= ALU_ADD;
                         end if;
-                    when F3_AND =>
-                        alu_ctrl <= ALU_AND;
-                    when F3_OR =>
-                        alu_ctrl <= ALU_OR;
-                    when F3_XOR =>
-                        alu_ctrl <= ALU_XOR;
+                    when F3_SLL =>
+                        alu_ctrl <= ALU_SLL;  -- Grupo Shift
                     when F3_SLT =>
                         alu_ctrl <= ALU_SLT;
-                    -- TODO (Fase 4 - Joao Filipe / Grupo Comp): F3_SLTU => ALU_SLTU
-                    -- TODO (Fase 4 - Marina / Grupo Shift): F3_SLL, F3_SRL_SRA
+                    when F3_SLTU =>
+                        alu_ctrl <= ALU_SLTU; -- Grupo Comp
+                    when F3_XOR =>
+                        alu_ctrl <= ALU_XOR;
+                    when F3_SRL_SRA =>
+                        if funct7_5 = '1' then
+                            alu_ctrl <= ALU_SRA; -- Grupo Shift (aritmetico)
+                        else
+                            alu_ctrl <= ALU_SRL; -- Grupo Shift (logico)
+                        end if;
+                    when F3_OR =>
+                        alu_ctrl <= ALU_OR;
+                    when F3_AND =>
+                        alu_ctrl <= ALU_AND;
                     when others =>
                         alu_ctrl <= ALU_ADD;
                 end case;
@@ -52,14 +60,17 @@ begin
             when ALUOP_I =>
                 case funct3 is
                     when F3_ADD_SUB =>
-                        alu_ctrl <= ALU_ADD; -- ADDI
+                        alu_ctrl <= ALU_ADD;  -- ADDI
+                    when F3_SLT =>
+                        alu_ctrl <= ALU_SLT;  -- SLTI  (Grupo Comp)
+                    when F3_SLTU =>
+                        alu_ctrl <= ALU_SLTU; -- SLTIU (Grupo Comp)
                     when F3_XOR =>
-                        alu_ctrl <= ALU_XOR; -- XORI (Grupo Imm)
+                        alu_ctrl <= ALU_XOR;  -- XORI  (Grupo Imm)
                     when F3_OR =>
-                        alu_ctrl <= ALU_OR;  -- ORI  (Grupo Imm)
+                        alu_ctrl <= ALU_OR;   -- ORI   (Grupo Imm)
                     when F3_AND =>
-                        alu_ctrl <= ALU_AND; -- ANDI (Grupo Imm)
-                    -- TODO (Fase 4 - Joao Filipe / Grupo Comp): F3_SLT, F3_SLTU
+                        alu_ctrl <= ALU_AND;  -- ANDI  (Grupo Imm)
                     when others =>
                         alu_ctrl <= ALU_ADD;
                 end case;
