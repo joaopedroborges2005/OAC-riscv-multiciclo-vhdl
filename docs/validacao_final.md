@@ -14,10 +14,9 @@ Este arquivo serve para continuar a validação em outra máquina, como o Window
 - **Onde está:**
   - A `main` tem tudo até o grupo Comp/Shift, PR #6.
   - A branch **`feat/grupos-shiftimm-branch`** acrescenta Shift Imm, Branch e as baterias 8 a 10. Ela ainda precisa de push e de PR, que o João Borges deve revisar porque mexe no `controle_ula` e no `top_level`.
-- **Validado só no GHDL 4.1 (Linux):** as baterias 1 a 10 e os testes unitários `tb_controle`, `tb_execucao` e `tb_memoria_regs` passam.
+- **Validado no GHDL 4.1 (Linux) e no Questa FSE 25.1 (Windows):** as baterias 1 a 10 e os testes unitários `tb_controle`, `tb_execucao` e `tb_memoria_regs` passam nos dois.
 - **Ainda não validado:**
-  1. **ModelSim:** nada foi rodado nele.
-  2. **RARS:** os `code.txt` das baterias **8, 9 e 10** foram gerados por um montador próprio em Python, não pelo RARS. Ele reproduz byte a byte os dumps do RARS das baterias 1 a 7, mas é preciso confirmar.
+  1. **RARS:** os `code.txt` das baterias **8, 9 e 10** foram gerados por um montador próprio em Python, não pelo RARS. Ele reproduz byte a byte os dumps do RARS das baterias 1 a 7, mas é preciso confirmar.
 
 ## Checklist
 
@@ -72,7 +71,17 @@ A bateria 10 é o `referencias/Teste.asm` do professor com todos os blocos desco
 
 ### 4. Capturar waveforms para o relatório
 
-Para abrir uma bateria com as ondas:
+Cada captura tem um script pronto. Ele compila tudo, abre a bateria com os sinais certos e dá zoom no trecho de interesse:
+
+| Captura | Comando | Trecho |
+|---|---|---|
+| FSM | `do sim/run_controle.do` | toda a simulação |
+| Branch tomado e não tomado | `do sim/wave_branch.do` | 180 a 400 ns: BLT tomado em 0x14, BLT não tomado em 0x24 |
+| JAL e JALR | `do sim/wave_jal_jalr.do` | 140 a 290 ns: JAL em 0x0C, JALR em 0x18, JAL x0 em 0x10 |
+| LW e SW | `do sim/wave_lw_sw.do` | 60 a 300 ns: LW, LW, ADD, SW em 0x2008, LW |
+| Teste mestre | `do sim/wave_mestre.do` | últimos 300 ns, com os registradores finais |
+
+Para abrir outra bateria manualmente:
 
 ```tcl
 vsim -gBATERIA=10 -gARQ_CODIGO=tests/10_mestre/code.txt -gARQ_DADOS=tests/10_mestre/data.txt work.tb_riscv_multiciclo
