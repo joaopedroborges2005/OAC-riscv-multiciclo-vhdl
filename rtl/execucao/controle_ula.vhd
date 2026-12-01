@@ -53,7 +53,12 @@ begin
                 case funct3 is
                     when F3_ADD_SUB =>
                         alu_ctrl <= ALU_ADD; -- ADDI
-                    -- TODO (Fase 4 - Joao Borges / Grupo Imm): F3_OR, F3_AND, F3_XOR
+                    when F3_XOR =>
+                        alu_ctrl <= ALU_XOR; -- XORI (Grupo Imm)
+                    when F3_OR =>
+                        alu_ctrl <= ALU_OR;  -- ORI  (Grupo Imm)
+                    when F3_AND =>
+                        alu_ctrl <= ALU_AND; -- ANDI (Grupo Imm)
                     -- TODO (Fase 4 - Joao Filipe / Grupo Comp): F3_SLT, F3_SLTU
                     when others =>
                         alu_ctrl <= ALU_ADD;

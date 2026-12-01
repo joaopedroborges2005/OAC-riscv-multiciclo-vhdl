@@ -216,7 +216,26 @@ begin
         wait for 10 ns;
         assert alu_ctrl = ALU_PASSB and ula_res = x"00002000" and ula_z = '0'
             report "ULA/Controle: ALUOP_LUI (PASSB) falhou" severity failure;
+        -- Grupo Imm (ALUOP_I): ORI, ANDI, XORI (com funct7_5 = '1' ignorado)
+        alu_op <= ALUOP_I; funct7_5 <= '1';
 
+        funct3 <= F3_OR;
+        ula_a  <= x"000000F0"; ula_b <= x"FFFFFF00"; -- -256 estendido em sinal
+        wait for 10 ns;
+        assert alu_ctrl = ALU_OR and ula_res = x"FFFFFFF0"
+            report "ULA/Controle: Grupo Imm ORI falhou" severity failure;
+
+        funct3 <= F3_AND;
+        ula_a  <= x"FFFFFFF0"; ula_b <= x"FFFFFF80"; -- -128 estendido em sinal
+        wait for 10 ns;
+        assert alu_ctrl = ALU_AND and ula_res = x"FFFFFF80"
+            report "ULA/Controle: Grupo Imm ANDI falhou" severity failure;
+
+        funct3 <= F3_XOR;
+        ula_a  <= x"000000FF"; ula_b <= x"FFFFFFFF"; -- -1 estendido em sinal
+        wait for 10 ns;
+        assert alu_ctrl = ALU_XOR and ula_res = x"FFFFFF00"
+            report "ULA/Controle: Grupo Imm XORI falhou" severity failure;
         report "tb_execucao: TODOS OS TESTES PASSARAM" severity note;
         wait;
     end process;
