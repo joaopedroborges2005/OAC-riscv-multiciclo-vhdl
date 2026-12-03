@@ -4,15 +4,13 @@
 
 - **Feito:** as 31 instruções estão implementadas na branch `feat/grupos-shiftimm-branch`.
 - **Validado:** as baterias 1 a 10 e os testes unitários passam no GHDL (Linux) e no Questa/ModelSim (Windows).
-- **Falta:** só a conferência das baterias 8, 9 e 10 no RARS, descrita abaixo.
+- **RARS:** baterias 8, 9 e 10 conferidas em 2026-12-03 no commit `8ce7bd5` do PR #7.
 
 ## Conferir as baterias 8, 9 e 10 no RARS
 
-**Responsável:** _(colocar o nome)_
-
 ### Por que precisa
 
-Os arquivos `code.txt` e `data.txt` das baterias 1 a 7 foram exportados do RARS. Os das baterias 8, 9 e 10 foram gerados por um montador próprio, em Python. Esse montador reproduz byte a byte os dumps do RARS das baterias 1 a 7, mas falta confirmar no RARS que as baterias novas também estão certas. É essa conferência que dá validade ao "PASSOU" do simulador.
+Os arquivos `code.txt` e `data.txt` das baterias 1 a 7 foram exportados do RARS. Os das baterias 8, 9 e 10 foram gerados por um montador em Python. A conferência abaixo compara esses arquivos e os valores esperados pelo testbench com os resultados do RARS.
 
 ### Preparação
 
@@ -39,7 +37,7 @@ As pastas são `tests/08_grupo_shift_imm`, `tests/09_grupo_branch` e `tests/10_m
 
    Uma forma de comparar, no terminal:
    ```bash
-   diff --strip-trailing-cr dump.txt tests/10_mestre/code.txt && echo IGUAIS
+   diff -i --strip-trailing-cr dump.txt tests/10_mestre/code.txt
    ```
 3. **Conferir os dados (só na bateria 10):** faça o mesmo dump com o segmento **`.data`**. As duas primeiras linhas precisam ser iguais às do `data.txt`, `0000000F` e `0000003F`.
    - O dump do RARS tem mais linhas, todas zeradas. Só as primeiras importam.
@@ -64,13 +62,33 @@ A bateria 10 é o `Teste.asm` do professor (que não está no repositório) com 
   3. Faça o commit na branch e avise o grupo.
 - **Registradores diferentes da tabela no RARS:** o problema está no `prog.asm` ou na tabela, e não no processador. Avise o João Filipe antes de mudar qualquer coisa.
 
-### Quando terminar
+### Evidências da execução
 
-Marque abaixo e avise o grupo.
+Execução pelo RARS 1.6 em RV32 com `mc CompactTextAtZero` e dumps em `HexText`. A comparação de `.text` foi feita palavra por palavra na ordem original. O RARS imprime hexadecimal em minúsculas e os arquivos do repositório usam maiúsculas.
 
-- [ ] Bateria 8: `code.txt` igual e registradores conferidos
-- [ ] Bateria 9: `code.txt` igual e registradores conferidos
-- [ ] Bateria 10: `code.txt` e `data.txt` iguais, registradores e Mem[0x2008] conferidos
+| Bateria | Dump `.text` | Estado observado no RARS |
+|---|---|---|
+| 8 Shift Imm | 12 de 12 palavras iguais | `x1=FF000000`, `x5=F0000000`, `x6=0FF00000`, `x7=FFF00000`, `x8=00000003`, `x9=80000000`, `x10=00000001`, `x11=FFFFFFFF`, `x12=FF000000`, `x13=FFFFFC00` |
+| 9 Branch | 52 de 52 palavras iguais | `x10–x20=00000001`, `x21=00000005` |
+| 10 Mestre | 64 de 64 palavras iguais | `x1=00000050`, `x5=FFFFFFFF`, `x6=000003E8`, `x7=FF000000`, `x8=00000000`, `x9=00000001`, `x10=00000004`, `x11=000000F0`, `x12=FFFFFF00`, `x13=000007FF`, `x18=00000000`, `x19=00000001`, `x20=00000000`, `x21=00000001`, `x22=000000F0`, `x23=000007FF`, `x24=0000070F`, `x28=0FF00000`, `x29=FFF00000`, `x30=F0000000`, `Mem[0x2008]=0000004E` |
+
+O dump inicial de `.data` da bateria 10 começou com `0000000F` e `0000003F`, iguais ao `data.txt`. As outras 1.022 palavras do dump eram zero. As simulações terminaram nos limites de 200, 500 e 1.000 passos, respectivamente, por causa do laço final de cada programa.
+
+Para reproduzir pelo terminal, a partir da raiz do repositório, use o caminho do JAR no lugar de `rars1_6.jar`:
+
+```sh
+java -jar rars1_6.jar nc a ae1 mc CompactTextAtZero dump .text HexText b8-text.txt tests/08_grupo_shift_imm/prog.asm
+java -jar rars1_6.jar nc a ae1 mc CompactTextAtZero dump .text HexText b9-text.txt tests/09_grupo_branch/prog.asm
+java -jar rars1_6.jar nc a ae1 mc CompactTextAtZero dump .text HexText b10-text.txt dump .data HexText b10-data.txt tests/10_mestre/prog.asm
+
+java -jar rars1_6.jar nc ae1 se2 mc CompactTextAtZero 200 x1 x5 x6 x7 x8 x9 x10 x11 x12 x13 tests/08_grupo_shift_imm/prog.asm
+java -jar rars1_6.jar nc ae1 se2 mc CompactTextAtZero 500 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 tests/09_grupo_branch/prog.asm
+java -jar rars1_6.jar nc ae1 se2 mc CompactTextAtZero 1000 x1 x5 x6 x7 x8 x9 x10 x11 x12 x13 x18 x19 x20 x21 x22 x23 x24 x28 x29 x30 0x2008-0x2008 tests/10_mestre/prog.asm
+```
+
+- [x] Bateria 8 com `code.txt` igual e registradores conferidos.
+- [x] Bateria 9 com `code.txt` igual e registradores conferidos.
+- [x] Bateria 10 com `code.txt`, `data.txt`, registradores e `Mem[0x2008]` conferidos.
 
 ## Outras pendências
 

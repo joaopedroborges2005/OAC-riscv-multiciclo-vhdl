@@ -15,8 +15,7 @@ Este arquivo serve para continuar a validação em outra máquina, como o Window
   - A `main` tem tudo até o grupo Comp/Shift, PR #6.
   - A branch **`feat/grupos-shiftimm-branch`** acrescenta Shift Imm, Branch e as baterias 8 a 10. Ela ainda precisa de push e de PR, que o João Borges deve revisar porque mexe no `controle_ula` e no `top_level`.
 - **Validado no GHDL 4.1 (Linux) e no Questa FSE 25.1 (Windows):** as baterias 1 a 10 e os testes unitários `tb_controle`, `tb_execucao` e `tb_memoria_regs` passam nos dois.
-- **Ainda não validado:**
-  1. **RARS:** os `code.txt` das baterias **8, 9 e 10** foram gerados por um montador próprio em Python, não pelo RARS. Ele reproduz byte a byte os dumps do RARS das baterias 1 a 7, mas é preciso confirmar.
+- **Validado no RARS 1.6 em 2026-12-03.** Os dumps das baterias 8, 9 e 10 e os valores esperados pelo testbench foram conferidos no commit `8ce7bd5` do PR #7. [Evidências e comandos de reprodução](pendencias.md#evidências-da-execução).
 
 ## Checklist
 
@@ -54,7 +53,7 @@ No RARS, escolha **Settings → Memory Configuration → "Compact, Text at Addre
 
 1. Abra o `prog.asm` e monte com **Run → Assemble**.
 2. Exporte o código com **File → Dump Memory**, escolhendo o segmento `.text` e o formato **Hexadecimal Text**.
-3. Compare o arquivo exportado com o `code.txt` da pasta. Eles precisam ser iguais, linha a linha.
+3. Compare o arquivo exportado com o `code.txt` da pasta, linha a linha, ignorando maiúsculas e minúsculas no hexadecimal.
 4. Rode o programa e compare os registradores com a tabela abaixo. O programa termina num laço `jal x0, ...`, então pare a execução depois de alguns segundos.
 
 Se algum `code.txt` divergir, substitua-o pelo dump do RARS e rode a bateria de novo no ModelSim.
