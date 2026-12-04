@@ -1,6 +1,7 @@
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
+use work.pkg_riscv.all;
 
 entity tb_riscv_multiciclo is
     generic (
@@ -56,6 +57,8 @@ begin
         variable cnt_x5        : natural := 0;
         variable mem_sw_ok     : boolean := false;
         variable chegou_halt   : boolean := false;
+        variable executou_jalr : boolean;
+        variable jalr_pc_ok    : boolean := false;
         variable rd_idx        : natural;
     begin
         -- Pulso de reset assincrono
@@ -67,6 +70,8 @@ begin
         -- Executa ate encontrar a sentinela jal x0, 0 (maximo de 1000 ciclos)
         for ciclo in 1 to 1000 loop
             wait until rising_edge(clk);
+            executou_jalr := BATERIA = 4 and reg_we_out = '1' and
+                             ir_out(6 downto 0) = OP_JALR;
 
             -- Captura escrita em registrador no exato instante da borda de subida
             if reg_we_out = '1' then
@@ -87,6 +92,14 @@ begin
             end if;
 
             wait for 1 ns;
+            if executou_jalr then
+                -- A memoria ignora os bits baixos do endereco. Confira o PC
+                -- diretamente para distinguir 0x10 de 0x11.
+                assert pc_out = x"00000010"
+                    report "B4: JALR nao zerou o bit 0 do alvo 0x11"
+                    severity failure;
+                jalr_pc_ok := true;
+            end if;
             if ir_out = HALT_INST then
                 chegou_halt := true;
                 exit;
@@ -128,6 +141,8 @@ begin
                 report "BATERIA 3 (BEQ + BNE): PASSOU!" severity note;
 
             when 4 =>
+                assert jalr_pc_ok report "B4: JALR nao foi verificado" severity failure;
+                assert regs(7)  = x"0000001C" report "B4: x7 (JALR PC+4) incorreto" severity failure;
                 assert regs(10) = x"00002000" report "B4: x10 (AUIPC 0x00) incorreto"  severity failure;
                 assert regs(11) = x"00002004" report "B4: x11 (AUIPC 0x04) incorreto"  severity failure;
                 assert regs(8)  = x"12345000" report "B4: x8 (LUI) incorreto"          severity failure;

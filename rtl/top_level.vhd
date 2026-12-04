@@ -63,6 +63,7 @@ architecture rtl of top_level is
     signal ula_b            : std_logic_vector(31 downto 0);
     signal ula_res          : std_logic_vector(31 downto 0);
     signal saida_ula        : std_logic_vector(31 downto 0);
+    signal alvo_pc          : std_logic_vector(31 downto 0);
 begin
     -- Logica de desvio condicional (funct3 = ir(14 downto 12)):
     --   BEQ  000: zero        BNE  001: not zero   (ULA = SUB)
@@ -220,11 +221,15 @@ begin
     ---------------------------------------------------------------------------
     -- Mux OrigPC
     ---------------------------------------------------------------------------
+    -- JALR zera o bit 0 da soma rs1 + imediato antes de atualizar o PC.
+    alvo_pc <= saida_ula(31 downto 1) & '0' when ir(6 downto 0) = OP_JALR
+               else saida_ula;
+
     u_mux_orig_pc : entity work.mux2_32
         port map (
             sel => OrigPC,
             in0 => ula_res,   -- ORIGPC_ULA   ('0')
-            in1 => saida_ula, -- ORIGPC_SAIDA ('1')
+            in1 => alvo_pc,   -- ORIGPC_SAIDA ('1')
             y   => pc_next
         );
 

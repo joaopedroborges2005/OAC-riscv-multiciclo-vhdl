@@ -6,7 +6,7 @@
     jal   x0, fim         # salta p/ 0x1C apos retorno (x0 permanece 0)
 subrotina:
     addi  x5, x0, 0x055   # x5  <= 0x00000055
-    jalr  x0, x1, 0       # retorna p/ 0x10 (x0 permanece 0)
+    jalr  x7, x1, 1       # alvo bruto 0x11, retorna p/ 0x10 e grava 0x1C em x7
 fim:
     addi  x6, x5, 1       # x6  <= 0x00000056
 halt:
